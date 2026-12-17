@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Bits final presentation</title>
+<meta name="claude:search" content="A web slide deck presenting Quick Bits, a phone app that trains attention with short games and keeps distracting apps locked until you earn minutes. It walks through the problem, a live clickable demo of the app inside a phone frame, the app's structure, who built each part, challenges, and next semester's plan. Black ink on cool grey paper with a yellow highlighter and monospace headings. Use arrow keys to move between slides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#ECEEE8;--paper2:#E1E4DC;--ink:#15161A;--soft:#55585F;--line:#15161A;--yel:#FFE14D;--mono:"Martian Mono",ui-monospace,Menlo,monospace;--sans:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0f1012;overflow:hidden}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+body{font-family:var(--sans);color:var(--ink)}
+#vp{position:fixed;inset:0;overflow:hidden}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);padding:120px 128px 150px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.slide.alt{background:var(--paper2)}
+.slide.dark{background:var(--ink);color:var(--paper)}
+.slide.yel{background:var(--yel)}
+.kick{font:500 26px/1 var(--mono);letter-spacing:.02em;margin:0 0 36px;display:flex;gap:18px;align-items:center}
+.kick b{display:inline-block;width:18px;height:18px;background:currentColor}
+h1,h2{font-family:var(--mono);font-weight:700;letter-spacing:-.035em;margin:0}
+h1{font-size:200px;line-height:.95}
+h2{font-size:84px;line-height:1.04;max-width:1500px}
+h3{font:700 34px/1.15 var(--mono);letter-spacing:-.02em;margin:0 0 14px}
+p{margin:0;font-size:34px;line-height:1.4}
+.lede{font-size:44px;line-height:1.3;max-width:1300px}
+.soft{color:var(--soft)}
+.dark .soft{color:#A9ACA4}
+.hl{background:linear-gradient(transparent 52%,var(--yel) 52%,var(--yel) 92%,transparent 92%);padding:0 .08em}
+.min{background:var(--yel);color:var(--ink);padding:0 .2em;font-family:var(--mono);font-weight:700}
+.foot{position:absolute;left:128px;right:128px;bottom:56px;display:flex;justify-content:space-between;font:500 22px/1 var(--mono);color:var(--soft)}
+.dark .foot{color:#8B8E87}
+.grow{flex:1}
+/* cover */
+.cover h1 span{display:block}
+.bits{position:absolute;right:128px;top:120px;display:grid;grid-template-columns:repeat(6,56px);gap:10px}
+.bits i{width:56px;height:56px;background:var(--ink);display:block}
+.bits i.y{background:var(--yel);outline:3px solid var(--ink);outline-offset:-3px}
+.bits i.o{background:transparent;outline:3px solid var(--ink);outline-offset:-3px}
+.names{display:flex;justify-content:space-between;gap:40px;border-top:3px solid var(--ink);margin-top:56px}
+.names div{padding:22px 0 0;font:500 28px/1.2 var(--mono);white-space:nowrap}
+/* loop */
+.loop{display:grid;grid-template-columns:1fr 90px 1fr 90px 1fr;align-items:stretch;margin-top:70px}
+.step{border:3px solid var(--ink);padding:44px 40px;background:var(--paper)}
+.step .n{font:800 120px/1 var(--mono);letter-spacing:-.05em;margin-bottom:28px}
+.arrow{display:grid;place-items:center;font:700 64px/1 var(--mono)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink);margin-top:72px}
+.nums div{padding:34px 34px 0 0;border-right:2px solid #c6c9c1;margin-right:34px}
+.nums div:last-child{border-right:0}
+.nums strong{display:block;font:800 150px/1 var(--mono);letter-spacing:-.06em;margin-bottom:18px}
+.nums p{font-size:30px}
+.gamerow{display:flex;gap:16px;margin-top:64px;flex-wrap:wrap}
+.chip{border:3px solid var(--ink);padding:14px 24px;font:500 28px/1 var(--mono);border-radius:999px;background:var(--paper)}
+.chip.f{background:var(--ink);color:var(--paper)}
+/* demo */
+.demo{display:grid;grid-template-columns:1fr 520px;gap:90px;height:100%}
+.phone{width:460px;height:936px;margin-top:-60px;background:var(--ink);border-radius:64px;padding:18px;box-shadow:24px 24px 0 var(--yel);position:relative;justify-self:end}
+.phone iframe{width:100%;height:100%;border:0;border-radius:48px;background:var(--paper);display:block}
+.phone .ph{position:absolute;inset:18px;border-radius:48px;display:grid;place-items:center;text-align:center;background:var(--paper);font:500 26px/1.4 var(--mono);padding:40px}
+.try{list-style:none;padding:0;margin:52px 0 0;counter-reset:t;border-top:3px solid var(--ink)}
+.try li{counter-increment:t;display:grid;grid-template-columns:96px 1fr;padding:26px 0;border-bottom:2px solid #c6c9c1;font-size:32px;line-height:1.35}
+.try li::before{content:counter(t);font:800 44px/1 var(--mono)}
+.btns{display:flex;gap:18px;margin-top:40px}
+button{font:600 26px/1 var(--mono);background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:18px 26px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+/* structure */
+.arch{display:grid;grid-template-columns:1.2fr 70px 1fr 70px 1fr;margin-top:56px;align-items:stretch}
+.arch2{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.arch2 .box{border-style:dashed}
+.col{display:flex;flex-direction:column;gap:22px}
+.box{border:3px solid var(--ink);padding:26px 30px;background:var(--paper)}
+.box.ink{background:var(--ink);color:var(--paper)}
+.box.y{background:var(--yel)}
+.box h3{font-size:30px;margin-bottom:10px}
+.box p{font-size:26px;line-height:1.4}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tags span{font:500 21px/1 var(--mono);border:2px solid currentColor;padding:9px 12px}
+.flow{font:500 22px/1.3 var(--mono);color:var(--soft);text-align:center;margin:-6px 0}
+/* people */
+.who{display:grid;grid-template-columns:600px 1fr;gap:96px;flex:1}
+.order{display:flex;gap:10px;margin-bottom:36px}
+.order span{font:500 20px/1 var(--mono);padding:10px 14px;border:2px solid var(--ink);color:var(--ink)}
+.order span.me{background:var(--ink);color:var(--paper)}
+.name{font:800 108px/.95 var(--mono);letter-spacing:-.05em;margin:0 0 26px}
+.role{font-size:40px;line-height:1.25;font-weight:600}
+.shares{margin-top:44px;display:flex;flex-direction:column;gap:18px}
+.bar{display:grid;grid-template-columns:1fr 100px;gap:8px 18px;align-items:end}
+.bar .l{font-size:26px}
+.bar .v{font:700 28px/1 var(--mono);text-align:right}
+.bar .t{grid-column:1/-1;height:16px;background:#cfd2ca;position:relative}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.did{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.did li{padding:30px 0;border-bottom:2px solid #c6c9c1;font-size:34px;line-height:1.38;display:grid;grid-template-columns:56px 1fr}
+.did li::before{content:"";width:20px;height:20px;background:var(--ink);margin-top:14px}
+.files{margin-top:34px;font:400 21px/1.7 var(--mono);color:var(--soft)}
+/* video */
+.vid{border:3px solid var(--ink);background:var(--ink);aspect-ratio:16/9;position:relative;display:grid;place-items:center;margin-top:6px}
+.vid video{width:100%;height:100%;display:none;background:#000}
+.vid #yt{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+.vid.yt #yt{display:block}.vid.yt .drop{display:none}
+.vid.has video{display:block}
+.vid .drop{color:var(--paper);text-align:center;font:500 26px/1.5 var(--mono);padding:40px}
+.vid.has .drop{display:none}
+.play{display:inline-flex;align-items:center;gap:22px;background:var(--yel);color:var(--ink);text-decoration:none;font:700 34px/1 var(--mono);padding:28px 40px;border:3px solid var(--yel)}
+.play:hover{background:var(--paper)}
+.play:focus-visible{outline:4px solid var(--paper);outline-offset:4px}
+.tri{width:0;height:0;border-left:28px solid var(--ink);border-top:17px solid transparent;border-bottom:17px solid transparent}
+.vid .drop .lnk{background:none;border:0;padding:0;color:var(--yel);font:inherit;text-decoration:underline;cursor:pointer}
+.vid.over{outline:6px dashed var(--yel);outline-offset:-14px}
+/* challenges */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:64px}
+.two h3{padding-bottom:20px;border-bottom:3px solid currentColor;margin-bottom:8px}
+.two ul{list-style:none;padding:0;margin:0}
+.two li{padding:26px 0;border-bottom:2px solid #c6c9c1;font-size:33px;line-height:1.38}
+.dark .two li{border-color:#3a3c41}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);margin-top:80px;border-top:3px solid var(--ink);position:relative}
+.tl div{padding:34px 28px 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-14px;left:0;width:24px;height:24px;background:var(--ink)}
+.tl div.end::before{background:var(--yel);outline:3px solid var(--ink);outline-offset:-3px}
+.tl .d{font:500 22px/1 var(--mono);color:var(--soft);margin-bottom:16px}
+.tl h3{font-size:30px}
+.tl p{font-size:27px;line-height:1.38}
+.big{font:800 150px/.95 var(--mono);letter-spacing:-.055em;margin:0}
+/* chrome */
+#ui{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:5;opacity:0;transition:opacity .2s;background:#15161A;padding:6px;border-radius:6px}
+body.mv #ui{opacity:.9}
+#ui:hover,#ui:focus-within{opacity:1}
+#ui button{font-size:14px;padding:9px 12px;border-width:2px;background:#ECEEE8;color:#15161A}
+#ui button:hover{background:#FFE14D;color:#15161A}
+#ui span{font:500 14px/1 var(--mono);color:#ECEEE8;padding:0 8px}
+#prog{position:fixed;left:0;top:0;height:5px;background:var(--yel);z-index:5;transition:width .3s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#15161A;color:#ECEEE8;font:17px/1.55 var(--sans);padding:18px 24px 56px;z-index:4;display:none;border-top:3px solid var(--yel)}
+#notes.show{display:block}
+#notes b{font-family:var(--mono);font-size:13px;color:var(--yel);display:block;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="vp"><div id="stage">
+
+<!-- 1 cover -->
+<section class="slide cover" id="s-cover" data-notes="Keshav opens. Hi, we're Team Megamind, and this is Quick Bits: an app that makes you earn your screen time by training your focus.">
+  <p class="kick"><b></b>CECS 491A · Section 02 · Fall 2026</p>
+  <div class="bits" aria-hidden="true">
+    <i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i>
+    <i class="o"></i><i></i><i class="y"></i><i class="o"></i><i></i><i class="o"></i>
+    <i></i><i class="o"></i><i></i><i></i><i class="y"></i><i></i>
+    <i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i>
+  </div>
+  <div class="grow"></div>
+  <h1><span>Quick</span><span>Bits</span></h1>
+  <p class="lede" style="margin-top:40px">Train your focus. <span class="hl">Earn your screen time.</span></p>
+  <div class="names">
+    <div>Keshav Jindal</div><div>Achal Mohandas</div><div>Cherry Esquivias</div><div>Omar Cano</div><div>Matt Orbita</div>
+  </div>
+  <div class="foot"><span>Team Megamind</span><span>Instructor: Fei Hoffman</span></div>
+</section>
+
+<!-- 2 problem -->
+<section class="slide dark" id="s-problem" data-notes="Keep this personal and short. I open my phone to check one thing and an hour is gone. I'd sit down to do my own work and end up scrolling instead. A lot of people our age live with this, and screen-time limits are too easy to tap past.">
+  <p class="kick"><b></b>The problem</p>
+  <h2 style="font-size:104px;max-width:1600px">You open your phone for one thing.<br><span style="color:var(--yel)">Then the afternoon is gone.</span></h2>
+  <div class="grow"></div>
+  <p class="lede soft" style="max-width:1400px">Doomscrolling is built to keep us there. Blocking apps doesn't stick, because "ignore limit" is one tap away. I've felt it myself: days where I couldn't get to my own work.</p>
+  <div class="foot"><span>Quick Bits</span><span>02</span></div>
+</section>
+
+<!-- 3 idea -->
+<section class="slide" id="s-idea" data-notes="The core loop. Your distracting apps stay locked. To open them, you play a short game that trains a part of your attention. Doing well earns minutes, and minutes unlock your apps for a while.">
+  <p class="kick"><b></b>The idea</p>
+  <h2>Screen time you earn, not screen time you take.</h2>
+  <div class="loop">
+    <div class="step"><div class="n">1</div><h3>Apps stay locked</h3><p class="soft">The apps you lose hours to stay closed by default.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">2</div><h3>Play a quick game</h3><p class="soft">A few minutes of focus training: reading, memory, reaction.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">3</div><h3>Earn <span class="min">minutes</span></h3><p class="soft">Spend them to unlock an app. When they run out, it locks again.</p></div>
+  </div>
+  <div class="foot"><span>Quick Bits</span><span>03</span></div>
+</section>
+
+<!-- 4 what we built -->
+<section class="slide alt" id="s-built" data-notes="What we have after one semester: a working phone app, built with Expo and React Native, connected to a live Supabase database, with four games and a lot of tests behind it.">
+  <p class="kick"><b></b>What we built this semester</p>
+  <h2>A working phone app, from an empty repo.</h2>
+  <div class="nums">
+    <div><strong>4</strong><p>attention games, each training a different skill</p></div>
+    <div><strong>15</strong><p>Speed Read stories across three reading levels</p></div>
+    <div><strong>300+</strong><p>automated tests on the game logic, rewards and stats</p></div>
+    <div><strong>82</strong><p>commits on main, tracked against our Jira board</p></div>
+  </div>
+  <div class="gamerow">
+    <span class="chip f">Speed Read</span><span class="chip f">Memory Games</span><span class="chip f">Bomb Squad</span><span class="chip">River Run · Unity build next</span>
+    <span class="chip">Quests</span><span class="chip">Shop &amp; avatar</span><span class="chip">Dashboard &amp; stats</span><span class="chip">Offline sync</span>
+  </div>
+  <div class="foot"><span>Quick Bits</span><span>04</span></div>
+</section>
+
+<!-- 5 demo -->
+<section class="slide" id="s-demo" data-notes="Live demo. Everything on the phone is clickable and runs in demo mode with sample history. Open the demo player, play a quick Speed Read or Bomb Squad round, then show minutes going up and spend them on the Unlock screen. Press Reset demo if you want to start over.">
+  <div class="demo">
+    <div style="display:flex;flex-direction:column">
+      <p class="kick"><b></b>Live demo</p>
+      <h2 style="font-size:76px">Try it. It's the real app.</h2>
+      <ol class="try">
+        <li><span>Tap “Open the demo player” to sign in.</span></li>
+        <li><span>Pick a game and play one short round.</span></li>
+        <li><span>Watch your <span class="min">minutes</span> go up on Home.</span></li>
+        <li><span>Spend them on Unlock, then check the Dashboard.</span></li>
+      </ol>
+      <div class="btns"><button id="reset" type="button">Reset demo</button><button id="pop" type="button">Open full screen ↗</button></div>
+      <div class="grow"></div>
+      <p class="soft" style="font-size:24px">Demo mode: runs in the browser with 14 days of sample history. The phone lock is simulated until the native build.</p>
+    </div>
+    <div class="phone"><div class="ph" id="ph">Loading Quick Bits…</div><iframe id="app" title="Quick Bits app demo" data-src="app/index.html" allow="fullscreen"></iframe></div>
+  </div>
+</section>
+
+<!-- 6 structure -->
+<section class="slide alt" id="s-arch" data-notes="How the app is put together. One Expo app for iOS and Android. Screens on top, a shared logic layer under them, and Supabase as the backend. Games talk to the app through one message, session_result, so the Unity games can drop in later without changing the app.">
+  <p class="kick"><b></b>App structure</p>
+  <h2 style="font-size:72px">How the app fits together.</h2>
+  <div class="arch">
+    <div class="box"><h3>Screens</h3><p>Expo Router: three tabs and the screens they open.</p>
+      <div class="tags"><span>Games</span><span>Shop</span><span>Dashboard</span><span>Sign-in</span><span>Speed Read</span><span>Play</span><span>Unlock</span><span>Stats</span><span>Quests</span><span>Friends</span><span>Settings</span></div></div>
+    <div class="arrow" style="font-size:52px">→</div>
+    <div class="box ink"><h3>Shared logic</h3><p>Plain TypeScript in lib/, tested on its own.</p>
+      <div class="tags"><span>store</span><span>stats</span><span>quests</span><span>rewards</span><span>resultQueue</span><span>gameBridge</span><span>lock</span></div></div>
+    <div class="arrow" style="font-size:52px">→</div>
+    <div class="box y"><h3>Supabase</h3><p>Sign-in, <b>profiles</b> and <b>game_sessions</b>, Row Level Security, and <b>record_session</b>, which pays each session once.</p></div>
+  </div>
+  <div class="arch2">
+    <div class="box"><h3>Games</h3><p>Every game sends one <b>session_result</b> message through the game bridge. Unity 6 scenes plug into the same contract.</p></div>
+    <div class="box"><h3>Offline first</h3><p>Finished sessions wait on the phone with a unique id and sync once: never lost, never paid twice.</p></div>
+    <div class="box"><h3>Phone lock</h3><p>Apple Family Controls and Android usage access. Simulated in the demo, built next semester.</p></div>
+  </div>
+</section>
+
+<!-- 7 Keshav -->
+<section class="slide" id="s-keshav" data-notes="Keshav.">
+  <div class="who">
+    <div>
+      <div class="order"><span class="me">Keshav</span><span>Achal</span><span>Cherry</span><span>Omar</span><span>Matt</span></div>
+      <p class="name">Keshav<br>Jindal</p>
+      <p class="role">Lead developer · database, sign-in and statistics</p>
+      <div class="shares" data-bars="Accounts database:60|Authentication:50|Statistics tracking:50|Speed Read game:20|Offline availability:20"></div>
+    </div>
+    <div>
+      <ul class="did">
+        <li>Built the Supabase database: player profiles, game sessions, security rules, and the function that saves a session and pays its reward exactly once.</li>
+        <li>Wired up sign-in so players stay signed in, and every screen sits behind a sign-in gate.</li>
+        <li>Built the statistics: streaks, records, totals and leaderboard numbers, all calculated from saved sessions.</li>
+      </ul>
+      <p class="files">supabase/migrations/…_init.sql · lib/supabase.ts · app/_layout.tsx · lib/stats.ts</p>
+    </div>
+  </div>
+  <div class="foot"><span>Who built what · 1 of 5 · bars: share of each use case</span><span>07</span></div>
+</section>
+
+<!-- 8 Achal -->
+<section class="slide alt" id="s-achal" data-notes="Achal's part (Achal isn't presenting today).">
+  <div class="who">
+    <div>
+      <div class="order"><span>Keshav</span><span class="me">Achal</span><span>Cherry</span><span>Omar</span><span>Matt</span></div>
+      <p class="name">Achal<br>Mohandas</p>
+      <p class="role">Dashboard and data design</p>
+      <div class="shares" data-bars="Dashboard UI:98|Accounts database:40|Statistics tracking:20"></div>
+    </div>
+    <div>
+      <ul class="did">
+        <li>Built the Dashboard tab: profile card with avatar and level, next quests, friends and recent sessions.</li>
+        <li>Built the charts: minutes earned over 7 days, per-game stats, the training calendar, and plain-language insights on how a player is improving.</li>
+        <li>Designed the logical database (ER diagram and data dictionary) that our schema follows.</li>
+      </ul>
+      <p class="files">(tabs)/dashboard.tsx · dashboard/ProfileCard.tsx · QuestList.tsx · charts.tsx · insights.ts</p>
+    </div>
+  </div>
+  <div class="foot"><span>Who built what · 2 of 5 · bars: share of each use case</span><span>08</span></div>
+</section>
+
+<!-- 9 Cherry -->
+<section class="slide" id="s-cherry" data-notes="Cherry.">
+  <div class="who">
+    <div>
+      <div class="order"><span>Keshav</span><span>Achal</span><span class="me">Cherry</span><span>Omar</span><span>Matt</span></div>
+      <p class="name">Cherry<br>Esquivias</p>
+      <p class="role">Speed Read, our reading game</p>
+      <div class="shares" data-bars="Speed Read articles:90|Speed Read game:80"></div>
+    </div>
+    <div>
+      <ul class="did">
+        <li>Built the Speed Read screen: pick an article, race a yellow pacer through it, then answer a three-question quiz to pass.</li>
+        <li>Defined the article format and wrote the bundled set: 15 stories, five per reading level, all available offline.</li>
+        <li>Each read records words per minute and accuracy, which feed the stats and rewards.</li>
+      </ul>
+      <p class="files">app/speed-read.tsx · speed-read/Reader.tsx · Quiz.tsx · ArticlePicker.tsx · logic.ts</p>
+    </div>
+  </div>
+  <div class="foot"><span>Who built what · 3 of 5 · bars: share of each use case</span><span>09</span></div>
+</section>
+
+<!-- 10 Omar -->
+<section class="slide alt" id="s-omar" data-notes="Omar.">
+  <div class="who">
+    <div>
+      <div class="order"><span>Keshav</span><span>Achal</span><span>Cherry</span><span class="me">Omar</span><span>Matt</span></div>
+      <p class="name">Omar<br>Cano</p>
+      <p class="role">Memory Games and the sign-in screen</p>
+      <div class="shares" data-bars="Memory Games:96|Authentication:50|Game list UI:8"></div>
+    </div>
+    <div>
+      <ul class="did">
+        <li>Built Memory Games with two modes, sequence recall and spot the change, and their game logic.</li>
+        <li>Set up the Unity 6 project that the full game scenes will run in.</li>
+        <li>Built the sign-in and create-account screen: validation that shows one clear error at a time, and the demo player button.</li>
+      </ul>
+      <p class="files">app/sign-in.tsx · play/MemoryGame.tsx · sequenceLogic.ts · SpotTheChange.tsx · sceneLogic.ts</p>
+    </div>
+  </div>
+  <div class="foot"><span>Who built what · 4 of 5 · bars: share of each use case</span><span>10</span></div>
+</section>
+
+<!-- 11 Matt -->
+<section class="slide" id="s-matt" data-notes="Matt can't be here, so we play Matt's video. Press play on the video in the slide. (In the Claude viewer the button opens it on YouTube instead.)">
+  <div class="who" style="grid-template-columns:560px 1fr;gap:80px">
+    <div>
+      <div class="order"><span>Keshav</span><span>Achal</span><span>Cherry</span><span>Omar</span><span class="me">Matt</span></div>
+      <p class="name">Matt<br>Orbita</p>
+      <p class="role">Home screen, navigation and offline sync</p>
+      <div class="shares" data-bars="Game list UI:92|Offline availability:80|Statistics tracking:30"></div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <div class="vid" id="vid">
+        <video id="mv" controls playsinline></video><iframe id="yt" title="Matt Orbita's video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="drop"><a class="play" href="https://youtu.be/sIsdSL9rK9I" target="_blank" rel="noopener"><span class="tri"></span>Play Matt's video</a><div style="font-size:22px;color:#B9BCB4;margin-top:22px">Opens on YouTube · youtu.be/sIsdSL9rK9I</div><div style="font-size:20px;color:#8B8E87;margin-top:30px">Have the file instead? Drag it here or <button id="pick" type="button" class="lnk">load it</button><input id="file" type="file" accept="video/*" hidden></div></div>
+      </div>
+      <p class="soft" style="font-size:26px;margin-top:26px;line-height:1.45">Built the home screen and tab bar, the game cards and today's progress; the offline queue that sends each finished session once; and set up our GitHub repository.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Who built what · 5 of 5 · bars: share of each use case</span><span>11</span></div>
+</section>
+
+<!-- 12 challenges -->
+<section class="slide dark" id="s-hard" data-notes="Honest reflection. It was a genuinely fun build. Five people, five schedules: communication was hard to manage and we had some miscommunication, and we didn't always agree on art direction. We worked through it and made an app we're proud of.">
+  <p class="kick"><b></b>Looking back</p>
+  <h2>It was a lot of fun. <span style="color:var(--yel)">It wasn't always easy.</span></h2>
+  <div class="two">
+    <div><h3>What was hard</h3><ul>
+      <li>Keeping communication steady across five schedules.</li>
+      <li>A few miscommunications about who owned what.</li>
+      <li>Different ideas about the art direction.</li></ul></div>
+    <div><h3>How we got through it</h3><ul>
+      <li>A weekly meeting and one Jira board as the source of truth.</li>
+      <li>Clear owners: each feature belongs to one person.</li>
+      <li>One shared look: paper, ink and pixel art.</li></ul></div>
+  </div>
+  <div class="foot"><span>Quick Bits</span><span>12</span></div>
+</section>
+
+<!-- 13 next -->
+<section class="slide" id="s-next" data-notes="Next semester, sprints 5 to 9, from January 20 to the end of March. The big ones: the Unity games, the real phone lock, the shop and friends, then accessibility and the App Store.">
+  <p class="kick"><b></b>Next semester</p>
+  <h2>From prototype to the App Store by March 31.</h2>
+  <div class="tl">
+    <div><p class="d">Sprint 5 · Jan 20</p><h3>Unity games</h3><p class="soft">River Run and Bomb Squad as full Unity builds.</p></div>
+    <div><p class="d">Sprint 6 · Feb 3</p><h3>Shop &amp; data</h3><p class="soft">Real reward shop, screen-time database, avatars.</p></div>
+    <div><p class="d">Sprint 7 · Feb 17</p><h3>Friends</h3><p class="soft">Friend groups and difficulty that scales with you.</p></div>
+    <div><p class="d">Sprint 8 · Mar 3</p><h3>The real lock</h3><p class="soft">Phone lock, leaderboards and friendly sabotage.</p></div>
+    <div class="end"><p class="d">Sprint 9 · Mar 17</p><h3>Ship it</h3><p class="soft">Accessibility pass, Apple approval, App Store.</p></div>
+  </div>
+  <div class="foot"><span>Quick Bits</span><span>13</span></div>
+</section>
+
+<!-- 14 close -->
+<section class="slide yel" id="s-end" data-notes="Close. Why it matters: for a generation that grew up with an endless feed, this turns the phone into something that trains focus instead of draining it. Thank the audience and take questions.">
+  <p class="kick"><b></b>Why it matters</p>
+  <p class="big">Less scrolling.<br>More doing.</p>
+  <p class="lede" style="margin-top:48px;max-width:1450px">For a generation raised on the endless feed, Quick Bits turns the phone into a tool that builds focus instead of draining it.</p>
+  <div class="grow"></div>
+  <p style="font:800 64px/1 var(--mono);letter-spacing:-.03em">Thank you. Questions?</p>
+  <div class="foot" style="color:var(--ink)"><span>Team Megamind · Keshav · Achal · Cherry · Omar · Matt</span><span>14</span></div>
+</section>
+
+</div></div>
+
+<div id="notes" aria-live="polite"></div>
+<div id="ui"><button id="prev" type="button" aria-label="Previous slide">←</button><span id="cnt"></span><button id="next" type="button" aria-label="Next slide">→</button><button id="nb" type="button">Notes</button><button id="fs" type="button">Full screen</button></div>
+
+<script>
+{
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+const prog=document.getElementById('prog'),cnt=document.getElementById('cnt'),notes=document.getElementById('notes');
+let i=0;
+// bars
+document.querySelectorAll('[data-bars]').forEach(el=>{el.innerHTML=el.dataset.bars.split('|').map(s=>{const[l,v]=s.split(':');return `<div class="bar"><span class="l">${l}</span><span class="v">${v}%</span><span class="t"><i style="width:${v}%"></i></span></div>`}).join('')});
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+let mt;addEventListener('mousemove',()=>{document.body.classList.add('mv');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('mv'),2200)});
+const app=document.getElementById('app'),ph=document.getElementById('ph');
+function noBars(){try{const d=app.contentDocument;if(!d||d.getElementById('nb-css'))return;const st=d.createElement('style');st.id='nb-css';st.textContent='*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}';(d.head||d.documentElement).appendChild(st)}catch(e){}}
+app.addEventListener('load',()=>{noBars();setTimeout(noBars,800)});
+function loadApp(){if(!app.src){app.src=app.dataset.src;app.addEventListener('load',()=>{ph.style.display='none'},{once:true})}}
+function go(n,push=true){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  prog.style.width=((i+1)/slides.length*100)+'%';cnt.textContent=`${i+1} / ${slides.length}`;
+  notes.innerHTML=`<b>Notes · slide ${i+1}</b>`+(slides[i].dataset.notes||'');
+  if(slides[i].id==='s-demo'||slides[i].id==='s-arch'||slides[i].id==='s-built')loadApp();
+  if((slides[i].id==='s-matt'||slides[i].id==='s-omar')&&typeof loadYT==='function')try{loadYT()}catch(e){}
+  if(push){try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}}}
+
+addEventListener('hashchange',()=>{const k=slides.findIndex(s=>'#'+s.id===location.hash);if(k>=0&&k!==i)go(k,false)});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,video'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
+  else if(e.key==='f'||e.key==='F')full()});
+document.getElementById('prev').onclick=()=>go(i-1);
+document.getElementById('next').onclick=()=>go(i+1);
+document.getElementById('nb').onclick=()=>notes.classList.toggle('show');
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+document.getElementById('fs').onclick=full;
+// demo controls
+document.getElementById('reset').onclick=()=>{ph.style.display='grid';try{app.contentWindow.localStorage.clear()}catch(e){}app.src='about:blank';setTimeout(()=>{app.src=app.dataset.src;app.addEventListener('load',()=>{ph.style.display='none'},{once:true})},50)};
+document.getElementById('pop').onclick=()=>{try{app.requestFullscreen().catch(()=>{})}catch(e){}};
+// Matt's video
+const vid=document.getElementById('vid'),mv=document.getElementById('mv'),file=document.getElementById('file');
+function useFile(f){if(!f||!f.type.startsWith('video'))return;mv.src=URL.createObjectURL(f);vid.classList.add('has')}
+document.getElementById('pick').onclick=()=>file.click();
+file.onchange=()=>useFile(file.files[0]);
+vid.addEventListener('dragover',e=>{e.preventDefault();vid.classList.add('over')});
+vid.addEventListener('dragleave',()=>vid.classList.remove('over'));
+vid.addEventListener('drop',e=>{e.preventDefault();vid.classList.remove('over');useFile(e.dataTransfer.files[0])});
+// YouTube player plays in the slide wherever the page is hosted normally (GitHub Pages); the Claude viewer blocks other sites, so there it keeps the button
+const YT='https://www.youtube-nocookie.com/embed/sIsdSL9rK9I?rel=0&modestbranding=1&playsinline=1';
+const canEmbed=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
+function loadYT(){const f=document.getElementById('yt');if(canEmbed&&!f.src){f.src=YT;vid.classList.add('yt')}}
+// click on slide background advances (not on demo/video)
+const start=slides.findIndex(s=>'#'+s.id===location.hash);go(start<0?0:start,false);
+stage.addEventListener('click',e=>{if(e.target.closest('button,iframe,video,.vid,a,.phone,#s-demo'))return;if(e.clientX>innerWidth*0.5)go(i+1);else go(i-1)});
+}
+</script>
+</body>
+</html>
